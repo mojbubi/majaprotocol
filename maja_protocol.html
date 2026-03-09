@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#1a1208;color-scheme:dark;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maja's Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #1a1208;
+  --glass:     rgba(28, 20, 10, 0.55);
+  --glass-hi:  rgba(42, 32, 18, 0.70);
+  --glass-card:rgba(22, 16, 8, 0.72);
+  --border:    rgba(180, 150, 90, 0.18);
+  --border-hi: rgba(180, 150, 90, 0.35);
+  --gold:      #c8a96a;
+  --gold-lt:   #e0c88a;
+  --gold-glow: rgba(200, 169, 106, 0.15);
+  --rose:      #c8907a;
+  --rose-dim:  rgba(200, 144, 122, 0.25);
+  --green:     #7aaa70;
+  --green-dim: rgba(122, 170, 112, 0.22);
+  --blue:      #7898a8;
+  --blue-dim:  rgba(120, 152, 168, 0.22);
+  --lavender:  #a898c0;
+  --lav-dim:   rgba(168, 152, 192, 0.22);
+  --sage:      #8a9870;
+  --sage-dim:  rgba(138, 152, 112, 0.22);
+  --text:      #f0ede6;
+  --text-b:    #c8bca8;
+  --text-c:    #907e68;
+  --text-d:    #5e4e3c;
+  --radius:    20px;
+  --radius-sm: 12px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+.bg-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(80,60,20,0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 90%, rgba(40,50,20,0.45) 0%, transparent 55%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(15,10,5,0.3) 0%, transparent 100%),
+    linear-gradient(160deg, #2a1e08 0%, #1a1208 40%, #0e1008 100%);
+}
+/* Organic botanical shapes */
+.bg-wrap::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    radial-gradient(ellipse 30px 120px at 15% 30%, rgba(100,120,60,0.12) 0%, transparent 100%),
+    radial-gradient(ellipse 20px 80px at 25% 60%, rgba(80,100,40,0.08) 0%, transparent 100%),
+    radial-gradient(ellipse 25px 100px at 85% 20%, rgba(100,120,60,0.10) 0%, transparent 100%),
+    radial-gradient(ellipse 15px 60px at 75% 70%, rgba(80,100,40,0.07) 0%, transparent 100%);
+}
+/* Noise texture overlay */
+.bg-wrap::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  opacity:0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 150px;
+}
+
+/* ── LAYOUT ── */
+.page { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+
+/* ── HEADER ── */
+.hdr {
+  padding: 52px 28px 28px;
+  position: relative;
+}
+.hdr-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+.hdr-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 8vw, 60px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+.hdr-title em { color: var(--gold-lt); font-style: italic; }
+.hdr-badges { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:0; }
+.badge {
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+}
+.bg { border-color: var(--border-hi); color: var(--gold); background: var(--gold-glow); }
+.br { border-color: rgba(200,144,122,0.3); color: var(--rose); background: var(--rose-dim); }
+.bv { border-color: rgba(122,170,112,0.3); color: var(--green); background: var(--green-dim); }
+
+/* ── NAV ── */
+.nav-wrap {
+  padding: 0 20px;
+  margin-bottom: 4px;
+}
+.nav {
+  display: flex;
+  gap: 4px;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display:none; }
+.nav-btn {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  background: none;
+  border: none;
+  color: var(--text-c);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 100px;
+  transition: all 0.25s;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nav-btn:hover { color: var(--text-b); }
+.nav-btn.active {
+  background: var(--glass-hi);
+  color: var(--gold-lt);
+  border: 1px solid var(--border-hi);
+}
+
+/* ── CONTENT ── */
+.content { flex:1; padding: 20px 20px 48px; }
+.tab-panel { display:none; animation: fadeUp 0.3s ease; }
+.tab-panel.active { display:block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── SECTION HEADERS ── */
+.sec-head { margin-bottom: 20px; }
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--text);
+}
+.sec-sub {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text-c);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ── GLASS CARD ── */
+.card {
+  background: var(--glass-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border-hi); }
+
+/* ── NOTE BOX ── */
+.note-box {
+  background: var(--gold-glow);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  font-size: 14px;
+  color: var(--gold-lt);
+  margin-bottom: 16px;
+  line-height: 1.6;
+  backdrop-filter: blur(12px);
+}
+
+/* ── TIMELINE ── */
+.timeline { position:relative; padding-left: 20px; }
+.timeline::before {
+  content:'';
+  position:absolute;
+  left: 6px; top: 8px; bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border-hi) 10%, var(--border-hi) 90%, transparent);
+}
+.tl-item { position:relative; margin-bottom: 14px; }
+.tl-dot {
+  position:absolute;
+  left: -17px; top: 22px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.tl-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-c);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  background: var(--glass-hi);
+  border: 1px solid var(--border);
+}
+.card-title { font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.2; }
+.card-sub { font-size: 11px; color: var(--text-c); font-family: 'DM Mono', monospace; letter-spacing: 0.06em; margin-top: 2px; text-transform: uppercase; }
+
+/* ── DATA GRID ── */
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.data-cell {
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.dl { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-d); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+.dv { font-size: 13px; color: var(--text-b); font-weight: 500; line-height: 1.3; }
+.dv.hi { color: var(--gold-lt); font-weight: 600; }
+.dv.ok { color: var(--green); font-weight: 600; }
+.dv.warn { color: var(--rose); font-weight: 600; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* ── PILLS ── */
+.pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  border: 1px solid;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.pb { color: var(--blue); border-color: var(--blue-dim); background: var(--blue-dim); }
+.pp { color: var(--lavender); border-color: var(--lav-dim); background: var(--lav-dim); }
+.pg { color: var(--green); border-color: var(--green-dim); background: var(--green-dim); }
+.pm { color: var(--gold); border-color: var(--gold-glow); background: var(--gold-glow); }
+.pr { color: var(--rose); border-color: var(--rose-dim); background: var(--rose-dim); }
+
+/* ── MACRO BARS ── */
+.macro-section { margin-top: 12px; }
+.macro-section-title { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-d); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+.macro-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.macro-name { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-d); width: 48px; flex-shrink: 0; font-weight: 700; letter-spacing: 0.06em; }
+.macro-track { flex:1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.macro-fill { height: 100%; border-radius: 2px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+.fg { background: var(--green); }
+.fb { background: var(--blue); }
+.fr { background: var(--rose); }
+.macro-val { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text-b); width: 32px; text-align: right; font-weight: 600; }
+
+/* ── READINESS GRID ── */
+.readiness-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rc {
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  text-align: center;
+  border: 1px solid;
+  backdrop-filter: blur(8px);
+}
+.rg { background: var(--green-dim); border-color: rgba(122,170,112,0.35); }
+.ro { background: var(--gold-glow); border-color: rgba(200,169,106,0.3); }
+.rr { background: var(--rose-dim); border-color: rgba(200,144,122,0.3); }
+.rhr { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 400; color: var(--text); }
+.ract { font-size: 11px; font-weight: 700; margin: 3px 0; }
+.rg .ract { color: var(--green); }
+.ro .ract { color: var(--gold-lt); }
+.rr .ract { color: var(--rose); }
+.rdesc { font-size: 10px; color: var(--text-c); font-family: 'DM Mono', monospace; }
+
+/* ── HR ZONES ── */
+.hr-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.hz { border-radius: var(--radius-sm); padding: 16px 12px; text-align: center; border: 1px solid; }
+.hz.rg { background: var(--green-dim); border-color: rgba(122,170,112,0.3); }
+.hz.ro { background: var(--gold-glow); border-color: rgba(200,169,106,0.3); }
+.hz.rr { background: var(--rose-dim); border-color: rgba(200,144,122,0.3); }
+.zl { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-c); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 6px; }
+.zv { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 300; color: var(--text); line-height: 1; }
+.zd { font-size: 10px; color: var(--text-c); margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+/* ── SUPPLEMENTS ── */
+.supp-section-label {
+  font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--gold); font-weight: 700;
+  padding: 10px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+}
+.supp-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.supp-dose { font-size: 13px; color: var(--gold-lt); font-weight: 600; margin-bottom: 4px; }
+.supp-caps { font-size: 11px; color: var(--text-c); font-family: 'DM Mono', monospace; margin-bottom: 6px; line-height: 1.5; }
+.supp-timing { font-size: 11px; color: var(--blue); font-family: 'DM Mono', monospace; font-weight: 600; margin-bottom: 6px; }
+.supp-why { font-size: 13px; color: var(--text-b); line-height: 1.55; }
+
+/* ── RULES GRID ── */
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.rule-card { border-radius: var(--radius); }
+.rule-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 300;
+  color: var(--gold); opacity: 0.5;
+  line-height: 1; margin-bottom: 8px;
+}
+.rule-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.rule-desc { font-size: 13px; color: var(--text-b); line-height: 1.65; }
+
+/* ── WEEKLY ── */
+.week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.day-card { border-radius: var(--radius); }
+.day-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 300; color: var(--gold-lt); margin-bottom: 10px; }
+.day-acts { display: flex; flex-direction: column; gap: 5px; }
+.atag {
+  display: inline-block; padding: 4px 10px; border-radius: 100px;
+  font-size: 10px; font-family: 'DM Mono', monospace;
+  letter-spacing: 0.04em; border: 1px solid; font-weight: 600;
+}
+.pr { color: var(--rose); border-color: var(--rose-dim); background: var(--rose-dim); }
+.pb { color: var(--blue); border-color: var(--blue-dim); background: var(--blue-dim); }
+.pm { color: var(--text-b); border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); }
+.pp { color: var(--gold); border-color: var(--gold-glow); background: var(--gold-glow); }
+.pg { color: var(--lavender); border-color: var(--lav-dim); background: var(--lav-dim); }
+.pv { color: var(--sage); border-color: var(--sage-dim); background: var(--sage-dim); }
+
+/* ── CHECKLIST ── */
+.check-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.18s; user-select: none;
+  margin-bottom: 8px;
+}
+.check-item:hover { border-color: var(--border-hi) !important; }
+.check-item.done { opacity: 0.4; }
+.check-item.done .ctext { text-decoration: line-through; }
+.cbox {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border-hi);
+  flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s; background: transparent;
+}
+.check-item.done .cbox { background: var(--green); border-color: var(--green); }
+.cbox svg { display: none; }
+.check-item.done .cbox svg { display: block; }
+.ctext { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.35; }
+.cmeta { font-size: 11px; color: var(--text-c); font-family: 'DM Mono', monospace; margin-top: 3px; }
+
+/* ── CHECKLIST SECTIONS ── */
+.cl-section-header {
+  font-size: 10px; font-family: 'DM Mono', monospace;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700;
+  padding: 14px 0 8px; margin-top: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+/* ── MACRO INPUT CARD ── */
+.meal-macro-card {
+  background: var(--glass-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.meal-macro-title {
+  font-size: 13px; font-weight: 700; color: var(--text);
+  margin-bottom: 2px;
+}
+.meal-macro-target {
+  font-size: 10px; font-family: 'DM Mono', monospace;
+  color: var(--text-d); margin-bottom: 12px; letter-spacing: 0.04em;
+}
+.macro-inputs { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 10px; }
+.macro-inp-wrap { display: flex; flex-direction: column; gap: 4px; }
+.macro-inp-label {
+  font-size: 9px; font-family: 'DM Mono', monospace;
+  font-weight: 700; letter-spacing: 0.1em; text-align: center;
+}
+.lkcal { color: var(--gold-lt); }
+.lprot { color: var(--green); }
+.lcarb { color: var(--blue); }
+.lfat  { color: var(--rose); }
+.macro-inp {
+  width: 100%; background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 4px; color: var(--text);
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  font-weight: 700; text-align: center; outline: none;
+  transition: border-color 0.18s; color-scheme: dark;
+}
+.macro-inp:focus { border-color: var(--gold); }
+.macro-inp::placeholder { color: var(--text-d); font-size: 11px; font-weight: 400; }
+/* totals bar */
+.cl-totals {
+  background: rgba(200,169,106,0.08);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px; margin: 12px 0;
+}
+.cl-totals-title { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-c); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+.cl-tot-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.cl-tot-row:last-child { margin-bottom: 0; }
+.cl-tot-name { font-size: 9px; font-family: 'DM Mono', monospace; font-weight: 700; width: 36px; flex-shrink: 0; letter-spacing: 0.08em; }
+.cl-tot-track { flex:1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.cl-tot-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.cl-tot-val { font-size: 11px; font-family: 'DM Mono', monospace; font-weight: 700; width: 52px; text-align: right; }
+/* movement card */
+.movement-card {
+  background: var(--glass-card);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.movement-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.movement-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.mvt-btn {
+  padding: 8px 14px; border-radius: 100px;
+  border: 1px solid var(--border-hi);
+  background: transparent; color: var(--text-c);
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  font-weight: 700; letter-spacing: 0.06em;
+  cursor: pointer; transition: all 0.2s; text-transform: uppercase;
+}
+.mvt-btn:hover { border-color: var(--gold); color: var(--gold); }
+.mvt-btn.selected { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.mvt-btn.selected-walk { background: var(--gold-glow); border-color: var(--gold); color: var(--gold-lt); }
+.mvt-btn.selected-rest { background: var(--rose-dim); border-color: var(--rose); color: var(--rose); }
+.mvt-note { font-size: 12px; color: var(--text-b); margin-top: 10px; font-style: italic; display: none; line-height: 1.5; }
+.mvt-note.show { display: block; }
+.steps-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.steps-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text-c); font-weight: 700; letter-spacing: 0.08em; white-space: nowrap; }
+.steps-inp {
+  flex: 1; background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 10px; color: var(--text);
+  font-family: 'DM Mono', monospace; font-size: 14px;
+  font-weight: 700; outline: none; transition: border-color 0.18s;
+  color-scheme: dark;
+}
+.steps-inp:focus { border-color: var(--gold); }
+.steps-target { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text-d); font-weight: 600; white-space: nowrap; }
+
+/* ── RESET BTN ── */
+.reset-btn {
+  margin-top: 16px; padding: 12px 24px;
+  background: var(--glass);
+  border: 1px solid var(--border-hi);
+  color: var(--text-b);
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border-radius: 100px; cursor: pointer; transition: all 0.2s; font-weight: 600;
+  backdrop-filter: blur(12px);
+}
+.reset-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── METRICS ── */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 20px; }
+.mc { border-radius: var(--radius-sm); padding: 14px; }
+.ml { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-d); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+.mv { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 300; line-height: 1; margin-bottom: 3px; }
+.mu { font-size: 10px; color: var(--text-c); font-family: 'DM Mono', monospace; }
+
+/* ── TOTALS BAR ── */
+.totals-bar { border-radius: var(--radius); padding: 18px 20px; margin-top: 16px; }
+.totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 10px; }
+.tl { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-d); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
+.tv { font-size: 16px; font-weight: 700; color: var(--text-b); font-family: 'DM Mono', monospace; }
+.tv.hi { color: var(--gold-lt); }
+.tv.ok { color: var(--green); }
+
+@media(max-width:640px) {
+  .hdr { padding: 44px 20px 20px; }
+  .readiness-grid { grid-template-columns: repeat(3,1fr); }
+  .hr-zones { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body style="background:#1a1208;">
+<div class="bg-wrap"></div>
+<div class="page">
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-eyebrow">12-Week Recovery & Metabolic Reset · March 2026</div>
+  <h1 class="hdr-title">Maja's <em>Protocol</em></h1>
+  <div class="hdr-badges">
+    <span class="badge bg">Week 1 of 12</span>
+    <span class="badge br">MTHFR C677T Het.</span>
+    <span class="badge bv">Baseline HR 62 bpm</span>
+    <span class="badge" id="cycle-badge-header" style="border-color:rgba(200,169,106,0.3);background:rgba(200,169,106,0.08);color:var(--gold);">Set cycle date →</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('daily',this)">Schedule</button>
+    <button class="nav-btn" onclick="showTab('supplements',this)">Supplements</button>
+    <button class="nav-btn" onclick="showTab('movement',this)">Movement</button>
+    <button class="nav-btn" onclick="showTab('weekly',this)">Weekly</button>
+    <button class="nav-btn" onclick="showTab('rules',this)">Rules</button>
+    <button class="nav-btn" onclick="showTab('cycle',this)">Cycle</button>
+    <button class="nav-btn" onclick="showTab('checklist',this)">Checklist</button>
+    <button class="nav-btn" onclick="showTab('metrics',this)">Metrics</button>
+  </nav>
+</div>
+
+<main class="content">
+
+<!-- ══ DAILY SCHEDULE ══ -->
+<div id="tab-daily" class="tab-panel active">
+  <div class="sec-head">
+    <div class="sec-title">Daily Schedule</div>
+    <div class="sec-sub">Timing · Nutrition · Supplementation</div>
+  </div>
+  <div class="note-box"><strong>The one non-negotiable:</strong> Dinner finished by 19:00 + 15-min post-dinner walk, every day, 12 weeks.</div>
+
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">Wake</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🌅</div>
+          <div><div class="card-title">Check Readiness</div><div class="card-sub">Before leaving bed — HR first</div></div>
+        </div>
+        <div class="readiness-grid">
+          <div class="rc rg"><div class="rhr">&lt;67</div><div class="ract">Full train</div><div class="rdesc">Normal workout day</div></div>
+          <div class="rc ro"><div class="rhr">68–72</div><div class="ract">Walk only</div><div class="rdesc">No strength/Pilates</div></div>
+          <div class="rc rr"><div class="rhr">&gt;72</div><div class="ract">Full rest</div><div class="rdesc">Gentle stretching only</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">+15–30 min</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">☀️</div>
+          <div><div class="card-title">Morning Light + MH3A</div><div class="card-sub">Cortisol anchor — before food</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Outside</div><div class="dv">5–10 min natural light</div></div>
+          <div class="data-cell"><div class="dl">Hydration</div><div class="dv">Water + electrolytes</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="dl" style="margin-bottom:8px">Take NOW — 30 min before breakfast</div>
+        <div class="pill-list"><span class="pill pm">MH3A — 1 tablet (sublingual or swallow)</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">+60 min</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🥤</div>
+          <div><div class="card-title">Pre-Workout Shake</div><div class="card-sub">Within 60 min of waking</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Collagen</div><div class="dv hi">2g SunGlow Luxe (1 tsp)</div></div>
+          <div class="data-cell"><div class="dl">Protein</div><div class="dv hi">15g pea isolate</div></div>
+          <div class="data-cell"><div class="dl">Base</div><div class="dv">Almond milk + ½ banana</div></div>
+          <div class="data-cell"><div class="dl">Approx. kcal</div><div class="dv">300–350 kcal</div></div>
+        </div>
+        <div class="macro-section">
+          <div class="macro-section-title">Macros</div>
+          <div class="macro-row"><span class="macro-name">Protein</span><div class="macro-track"><div class="macro-fill fg" style="width:72%"></div></div><span class="macro-val">~19g</span></div>
+          <div class="macro-row"><span class="macro-name">Carbs</span><div class="macro-track"><div class="macro-fill fb" style="width:28%"></div></div><span class="macro-val">~25g</span></div>
+          <div class="macro-row"><span class="macro-name">Fat</span><div class="macro-track"><div class="macro-fill fr" style="width:12%"></div></div><span class="macro-val">~5g</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">+75 min</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">〰️</div>
+          <div><div class="card-title">Vibration Plate Warm-Up</div><div class="card-sub">Skandika V2 · Training days · Optional rest days</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Duration</div><div class="dv hi">10 minutes</div></div>
+          <div class="data-cell"><div class="dl">Level</div><div class="dv">30–40 / 99</div></div>
+          <div class="data-cell"><div class="dl">Stance</div><div class="dv">Soft knees · no jumping</div></div>
+          <div class="data-cell"><div class="dl">Skip if</div><div class="dv warn">Post-exertional / long walk done</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">+90 min</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">💪</div>
+          <div><div class="card-title">Workout</div><div class="card-sub">Strength / Pilates / Walk — per readiness HR</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">HR ceiling</div><div class="dv warn">130 bpm MAX</div></div>
+          <div class="data-cell"><div class="dl">Stop if</div><div class="dv warn">&gt;130 + no return &lt;110 in 90s</div></div>
+          <div class="data-cell"><div class="dl">Rest between sets</div><div class="dv">2–3 min OR &lt;100 bpm</div></div>
+          <div class="data-cell"><div class="dl">Walking HR</div><div class="dv ok">95–115 bpm</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">Post WO</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🍳</div>
+          <div><div class="card-title">Breakfast</div><div class="card-sub">Post-workout solid meal · with supplements</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Target kcal</div><div class="dv hi">300–350 kcal</div></div>
+          <div class="data-cell"><div class="dl">Protein</div><div class="dv">30–35g</div></div>
+          <div class="data-cell"><div class="dl">Avoid</div><div class="dv warn">Eggs — gallbladder pain</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="dl" style="margin-bottom:8px">Supplements WITH breakfast</div>
+        <div class="pill-list">
+          <span class="pill pb">Mg Malate — 3 caps</span>
+          <span class="pill pp">Omega-3 — 2–3 caps</span>
+          <span class="pill pg">CoQ10 — 1 softgel</span>
+          <span class="pill pm">L-Theanine — 2 caps</span>
+        </div>
+        <div class="macro-section">
+          <div class="macro-section-title">Macros</div>
+          <div class="macro-row"><span class="macro-name">Protein</span><div class="macro-track"><div class="macro-fill fg" style="width:80%"></div></div><span class="macro-val">~35g</span></div>
+          <div class="macro-row"><span class="macro-name">Carbs</span><div class="macro-track"><div class="macro-fill fb" style="width:42%"></div></div><span class="macro-val">~35g</span></div>
+          <div class="macro-row"><span class="macro-name">Fat</span><div class="macro-track"><div class="macro-fill fr" style="width:22%"></div></div><span class="macro-val">~12g</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">12:30–13:00</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🥗</div>
+          <div><div class="card-title">Lunch</div><div class="card-sub">Largest meal of the day · with supplements</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Target kcal</div><div class="dv hi">550–650 kcal</div></div>
+          <div class="data-cell"><div class="dl">Protein</div><div class="dv">40–50g</div></div>
+          <div class="data-cell"><div class="dl">Carbs</div><div class="dv">Complex, unrestricted</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="dl" style="margin-bottom:8px">Supplements WITH lunch</div>
+        <div class="pill-list">
+          <span class="pill pg">Bile Nutrients — 4 caps</span>
+          <span class="pill pr">Berberine — 1 cap · dose 1/2</span>
+          <span class="pill pp">Milk Thistle — 1 cap</span>
+          <span class="pill pb">Zinc+Se+B6+C — 1 cap</span>
+          <span class="pill pg">Olive Leaf — 1 cap</span>
+          <span class="pill pm">Gotu Kola — 1 cap · dose 1/2</span>
+          <span class="pill pp">Myo-Inositol+Choline — 2 caps</span>
+        </div>
+        <div class="macro-section">
+          <div class="macro-section-title">Macros</div>
+          <div class="macro-row"><span class="macro-name">Protein</span><div class="macro-track"><div class="macro-fill fg" style="width:90%"></div></div><span class="macro-val">~45g</span></div>
+          <div class="macro-row"><span class="macro-name">Carbs</span><div class="macro-track"><div class="macro-fill fb" style="width:65%"></div></div><span class="macro-val">~60g</span></div>
+          <div class="macro-row"><span class="macro-name">Fat</span><div class="macro-track"><div class="macro-fill fr" style="width:38%"></div></div><span class="macro-val">~20g</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">18:00–19:00</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🍽️</div>
+          <div><div class="card-title">Dinner</div><div class="card-sub">FINISH BY 19:00 · low carb · minimal fat</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Target kcal</div><div class="dv hi">450–500 kcal</div></div>
+          <div class="data-cell"><div class="dl">Protein</div><div class="dv">30–40g</div></div>
+          <div class="data-cell"><div class="dl">Carbs CEILING</div><div class="dv warn">MAX 35g</div></div>
+          <div class="data-cell"><div class="dl">Fat</div><div class="dv warn">Minimal · gallbladder</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="dl" style="margin-bottom:8px">Supplements WITH dinner</div>
+        <div class="pill-list">
+          <span class="pill pr">Berberine — 1 cap · dose 2/2</span>
+          <span class="pill pp">NAC — 1 cap</span>
+          <span class="pill pm">Gotu Kola — 1 cap · dose 2/2</span>
+          <span class="pill pb">Broccoli/DIM — 2 caps</span>
+        </div>
+        <div class="macro-section">
+          <div class="macro-section-title">Macros</div>
+          <div class="macro-row"><span class="macro-name">Protein</span><div class="macro-track"><div class="macro-fill fg" style="width:76%"></div></div><span class="macro-val">~35g</span></div>
+          <div class="macro-row"><span class="macro-name">Carbs</span><div class="macro-track"><div class="macro-fill fb" style="width:27%"></div></div><span class="macro-val">&lt;35g</span></div>
+          <div class="macro-row"><span class="macro-name">Fat</span><div class="macro-track"><div class="macro-fill fr" style="width:20%"></div></div><span class="macro-val">~12g</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">19:00–19:20</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🚶</div>
+          <div><div class="card-title">Post-Dinner Walk</div><div class="card-sub">Non-negotiable — every single day</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Duration</div><div class="dv hi">15–20 minutes</div></div>
+          <div class="data-cell"><div class="dl">HR target</div><div class="dv ok">95–115 bpm</div></div>
+          <div class="data-cell"><div class="dl">Why</div><div class="dv">Glucose disposal · moves overnight CGM</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">19:30–20:00</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🌿</div>
+          <div><div class="card-title">Dry Brush + Shower</div><div class="card-sub">Daily · Lymphatic stimulation · No recovery cost</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Order</div><div class="dv hi">Dry brush first · shower after</div></div>
+          <div class="data-cell"><div class="dl">Direction</div><div class="dv">Always upward toward heart</div></div>
+          <div class="data-cell"><div class="dl">Pressure</div><div class="dv">Light — pink not red</div></div>
+          <div class="data-cell"><div class="dl">Shower finish</div><div class="dv ok">Cooler water on legs</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-time">Before bed</div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">🌙</div>
+          <div><div class="card-title">Sleep Preparation</div><div class="card-sub">7+ hours protected above all</div></div>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell"><div class="dl">Sleep target</div><div class="dv hi">7+ hours minimum</div></div>
+          <div class="data-cell"><div class="dl">Shakti mat</div><div class="dv ok">15–20 min · back + upper body</div></div>
+          <div class="data-cell"><div class="dl">While on mat</div><div class="dv">Take bed supplements · synergistic</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="dl" style="margin-bottom:8px">Supplements BEFORE BED — take on Shakti mat</div>
+        <div class="pill-list">
+          <span class="pill pb">Mg Glycinate — 2–3 caps (200–300mg)</span>
+          <span class="pill pm">Glycine — 3g dissolved in water</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card totals-bar" style="margin-top:16px;">
+    <div class="dl">Daily targets</div>
+    <div class="totals-grid">
+      <div><div class="tl">Total kcal</div><div class="tv hi">1650–1700</div></div>
+      <div><div class="tl">Protein</div><div class="tv hi">130–140g</div></div>
+      <div><div class="tl">Carbs</div><div class="tv">140–160g</div></div>
+      <div><div class="tl">Fat</div><div class="tv">50–60g</div></div>
+      <div><div class="tl">Steps</div><div class="tv ok">7000+</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUPPLEMENTS (preserved from original) ══ -->
+<div id="tab-supplements" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Supplements</div><div class="sec-sub">Exact capsule counts · Timing · Why each one</div></div>
+
+  <div class="supp-section-label">30 min before breakfast — empty stomach</div>
+  <div class="card"><div class="supp-name">MH3A</div><div class="supp-dose">1 tablet — sublingual or swallow</div><div class="supp-caps">B12 1000µg (methylcobalamin + adenosylcobalamin + hydroxocobalamin) · Methylfolate 400µg (Magnafolate Pro + Quatrefolic)</div><div class="supp-timing">⏰ 30 min before breakfast · never skip · empty stomach</div><div class="supp-why">CGM confirmed: overnight glucose 75–90 mg/dL on MH3A vs 100–122 off. MTHFR C677T means standard folic acid is partially blocked — methylfolate bypasses the defect. Sublingual allows direct absorption without gut conversion.</div></div>
+
+  <div class="supp-section-label" style="margin-top:16px;">With breakfast — fat-containing meal</div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Magnesium Malate</div><div class="supp-dose">3 capsules — 300mg elemental</div><div class="supp-caps">Albion Di-Magnesium Malate · check your label for per-cap dose</div><div class="supp-timing">⏰ With breakfast</div><div class="supp-why">Malate form for energy production (malic acid supports mitochondrial function). Fatigue, muscle tension, sleep issues. Not with zinc — competition for absorption.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Omega-3</div><div class="supp-dose">2–3 capsules — 2–3g EPA+DHA</div><div class="supp-caps">Must be taken with a fat-containing meal for absorption</div><div class="supp-timing">⏰ With breakfast</div><div class="supp-why">LDL 4.45 mmol/L — cardiovascular protection. Anti-inflammatory. Adenomyosis pain reduction. Requires dietary fat for absorption — do not take fasted.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">CoQ10 Ubiquinol</div><div class="supp-dose">1 softgel — 100mg</div><div class="supp-caps">Kaneka Ubiquinol in MCT oil · most bioavailable form</div><div class="supp-timing">⏰ With breakfast · fat required for absorption</div><div class="supp-why">Mitochondrial energy production. Post-exertional fatigue history. Ubiquinol = reduced form, directly usable. MCT oil vehicle dramatically increases absorption vs powder capsules.</div></div>
+  <div class="card"><div class="supp-name">L-Theanine</div><div class="supp-dose">2 capsules — 200mg</div><div class="supp-caps">Sunday Natural · 100mg per cap · pesticide-free green tea · GMP/ISO 22000</div><div class="supp-timing">⏰ 1–2 caps with breakfast · can split: 1 morning + 1 before bed</div><div class="supp-why">ANS calming without sedation. Pairs with natural caffeine if coffee consumed. Supports focus and reduces cortisol reactivity. Safe to take daily long-term.</div></div>
+
+  <div class="supp-section-label" style="margin-top:16px;">With lunch — mid-meal</div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Seeking Health Bile Nutrients</div><div class="supp-dose">4 capsules</div><div class="supp-caps">Choline 125mg · Mg Malate 100mg · Betaine HCl · Taurine · Glycine · Artichoke · Milk Thistle · Turmeric · Ginger (1526mg blend)</div><div class="supp-timing">⏰ With lunch · with food — contains betaine HCl</div><div class="supp-why">Gallbladder adenomyomatosis — supports bile flow and fat digestion. Artichoke and taurine directly stimulate bile production. Note: artichoke and milk thistle are already included — check for double-dosing.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Berberine — dose 1/2</div><div class="supp-dose">500mg · 1 capsule</div><div class="supp-caps">Must be taken mid-meal — not before, not after</div><div class="supp-timing">⏰ WITH lunch — mid-meal timing critical</div><div class="supp-why">Fasting insulin 13.6 µIU/mL · HbA1c 5.53% — insulin resistance correction. AMPK activation mimics metformin mechanism. Mid-meal timing blunts post-prandial glucose spike. 8-week minimum course.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Milk Thistle</div><div class="supp-dose">1 capsule — 300–500mg silymarin</div><div class="supp-caps">Standalone — bile nutrients has milk thistle but unknown silymarin dose</div><div class="supp-timing">⏰ With lunch</div><div class="supp-why">ALT 52 U/L · AST 34 U/L — both elevated. Silymarin is hepatoprotective, supports regeneration of liver cells. Retest at 12 weeks.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Zinc + Se + B6 + C</div><div class="supp-dose">1 capsule</div><div class="supp-caps">Zinc bisglycinate 15mg · Selenium 100µg · P5P B6 25mg · Vitamin C 100mg</div><div class="supp-timing">⏰ With lunch · not breakfast (Mg competition)</div><div class="supp-why">Zinc and selenium not covered elsewhere. P5P = active B6 form, correct for MTHFR. Zinc bisglycinate = highest absorption, no nausea.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Olive Leaf Extract</div><div class="supp-dose">500mg · 1 capsule</div><div class="supp-caps">Oleuropein 100mg · Hydroxytyrosol 15mg · Spanish source</div><div class="supp-timing">⏰ With lunch</div><div class="supp-why">LDL cardiovascular protection via hydroxytyrosol, antioxidant, mild anti-inflammatory.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Gotu Kola — dose 1/2</div><div class="supp-dose">500mg extract · 1 capsule</div><div class="supp-caps">Asiaticoside 50mg · Triterpene glycosides 25mg · 6:1 extract</div><div class="supp-timing">⏰ With lunch</div><div class="supp-why">Lipedema — lymphatic vessel integrity. Raynaud's / cold extremities — microcirculation. Synergistic with collagen supplementation.</div></div>
+  <div class="card"><div class="supp-name">Myo-Inositol + Choline</div><div class="supp-dose">2 capsules (start) → up to 4</div><div class="supp-caps">Per 2 caps: Myo-inositol 500mg + Choline bitartrate 500mg</div><div class="supp-timing">⏰ With lunch — increase to 4 caps after 2 weeks</div><div class="supp-why">Insulin sensitivity (fasting insulin 13.6), hormonal dysregulation from adenomyosis. Therapeutic dose 2–4g — start low, work up.</div></div>
+
+  <div class="supp-section-label" style="margin-top:16px;">With dinner — finish by 19:00</div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Berberine — dose 2/2</div><div class="supp-dose">500mg · 1 capsule</div><div class="supp-caps">Must be taken mid-meal</div><div class="supp-timing">⏰ WITH dinner — mid-meal · critical dose</div><div class="supp-why">This evening dose directly drives overnight glucose. The 19:00 dinner + evening berberine is what moves your CGM reading. Never skip.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">NAC</div><div class="supp-dose">500mg · 1 capsule</div><div class="supp-caps">N-Acetyl-L-Cysteine · Seeking Health</div><div class="supp-timing">⏰ With dinner</div><div class="supp-why">Glutathione precursor. Liver support (ALT/AST), antioxidant. Synergistic with milk thistle.</div></div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Gotu Kola — dose 2/2</div><div class="supp-dose">500mg extract · 1 capsule</div><div class="supp-caps">Total daily: 1000mg extract = 100mg asiaticoside + 50mg triterpenes</div><div class="supp-timing">⏰ With dinner</div><div class="supp-why">Completes daily therapeutic dose for lymphatic and microcirculation support.</div></div>
+  <div class="card"><div class="supp-name">Broccoli Seed / DIM</div><div class="supp-dose">2 capsules</div><div class="supp-caps">1g extract / 20mg DIM — DIM sub-therapeutic, value is sulforaphane. Upgrade to dedicated DIM 100mg when available.</div><div class="supp-timing">⏰ With dinner</div><div class="supp-why">Sulforaphane supports liver detox pathways. DIM for estrogen metabolism — currently low dose. Standalone DIM 100mg to be added.</div></div>
+
+  <div class="supp-section-label" style="margin-top:16px;">Before sleep</div>
+  <div class="card" style="margin-bottom:8px;"><div class="supp-name">Magnesium Glycinate</div><div class="supp-dose">200–300mg · 2–3 capsules</div><div class="supp-timing">⏰ Before bed — take on Shakti mat</div><div class="supp-why">Nervous system calming, sleep quality, overnight HR regulation. Wide nocturnal HR (49–95 bpm) confirms need.</div></div>
+  <div class="card"><div class="supp-name">Glycine</div><div class="supp-dose">3g powder dissolved in water</div><div class="supp-timing">⏰ Before bed — take on Shakti mat</div><div class="supp-why">Improves sleep quality, lowers core body temperature for sleep onset, supports collagen synthesis overnight. Synergistic with magnesium glycinate.</div></div>
+
+  <div class="note-box" style="margin-top:16px;"><strong>Still to add:</strong> Standalone DIM 100–150mg. Vitamin D3+K2 — get blood level tested first. Taurine 500–1000mg if gallbladder symptoms persist.</div>
+</div>
+
+<!-- ══ MOVEMENT ══ -->
+<div id="tab-movement" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Movement</div><div class="sec-sub">HR-guided · Recovery-first · 12-week structure</div></div>
+  <div class="note-box"><strong>Why 2× strength only:</strong> Nervous system not yet recovered from 5 years fasted overtraining. Post-exertional crash December 2025 documented.</div>
+
+  <div class="dl" style="margin-bottom:10px;">HR Zones</div>
+  <div class="hr-zones">
+    <div class="hz rg"><div class="zl">Walking</div><div class="zv">95–115</div><div class="zd">bpm · fat burn</div></div>
+    <div class="hz ro"><div class="zl">Sets</div><div class="zv">90–125</div><div class="zd">bpm · ceiling 125</div></div>
+    <div class="hz rr"><div class="zl">Absolute max</div><div class="zv">130</div><div class="zd">bpm · STOP</div></div>
+  </div>
+
+  <div class="rules-grid">
+    <div class="card rule-card"><div class="rule-num">01</div><div class="rule-title">Strength Training · 2×/week</div><div class="rule-desc">Weeks 1–4: 8–12 reps all exercises<br>Week 5+: 5–8 reps on main lifts<br><br>HR ceiling: 125 bpm during sets<br>Rest: 2–3 min OR until &lt;100 bpm<br><br>End session if HR &gt;130 and doesn't return below 110 in 90 seconds.</div></div>
+    <div class="card rule-card"><div class="rule-num">02</div><div class="rule-title">Pilates · 2×/week</div><div class="rule-desc">On non-strength days only<br>30–40 minutes · classical mat work<br>HR target: 90–110 bpm<br><br>Primary nervous system recovery modality — not optional filler.</div></div>
+    <div class="card rule-card"><div class="rule-num">03</div><div class="rule-title">Walking · Every Day</div><div class="rule-desc">7000 steps minimum daily<br>HR target: 95–115 bpm<br><br>Post-dinner walk 15–20 min: non-negotiable<br><br>Most important single intervention: glucose disposal, cortisol clearance, lymphatic drainage.</div></div>
+    <div class="card rule-card"><div class="rule-num">04</div><div class="rule-title">Cycle Adaptation</div><div class="rule-desc">Days 1–5: reduce intensity 20%<br>Days 6–13: best training window<br>Days 22–28: do not evaluate weight<br><br>Never assess progress during luteal phase.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-head" style="margin-top:8px;"><div class="sec-title" style="font-size:26px;">Wellness Tools</div><div class="sec-sub">Daily recovery · Lymphatic support · ANS regulation</div></div>
+  <div class="rules-grid">
+    <div class="card rule-card"><div class="rule-num" style="font-size:28px;color:var(--lavender);">〰〰</div><div class="rule-title">Skandika V2 Vibration Plate</div><div class="rule-desc"><strong style="color:var(--text-b);">When:</strong> Morning warm-up before workout. Standalone 10 min on rest days. Never after a long walk.<br><br><strong style="color:var(--text-b);">How:</strong> Level 30–40/99 · soft knees · 10 min · no jumping<br><br><strong style="color:var(--text-b);">Why 6–13 Hz is right for you:</strong> High-frequency WBV triggers stress response in dysregulated ANS. Oscillation mimics walking mechanics — gentle lymphatic pump without CNS overload.</div></div>
+    <div class="card rule-card"><div class="rule-num" style="font-size:28px;color:var(--lavender);">♡</div><div class="rule-title">Shakti Mat</div><div class="rule-desc"><strong style="color:var(--text-b);">When:</strong> Every evening before bed — after post-dinner walk. Take bedtime supplements while on it.<br><br><strong style="color:var(--text-b);">How:</strong> 15–20 min on back · upper body only · avoid tender lipedema leg tissue<br><br><strong style="color:var(--text-b);">Why:</strong> Deep parasympathetic shift — endorphin release, ANS downregulation. Directly targets wide nocturnal HR.<br><br><strong style="color:var(--text-b);">Synergy:</strong> Shakti + Mg glycinate + glycine = strongest wind-down combination.</div></div>
+    <div class="card rule-card"><div class="rule-num" style="font-size:28px;color:var(--green);">≈</div><div class="rule-title">Dry Brushing</div><div class="rule-desc"><strong style="color:var(--text-b);">When:</strong> Before shower — always on dry skin. Daily. Zero recovery cost.<br><br><strong style="color:var(--text-b);">How:</strong> Feet → calves → thighs upward · abdomen clockwise · light pressure · 2–5 min<br><br><strong style="color:var(--text-b);">Why:</strong> Mechanical lymphatic stimulation for lipedema — daily and without an appointment.</div></div>
+    <div class="card rule-card"><div class="rule-num" style="font-size:28px;color:var(--blue);">↑</div><div class="rule-title">Legs Up</div><div class="rule-desc"><strong style="color:var(--text-b);">When:</strong> After any walk over 45 min or strength session. 15–20 minutes.<br><br><strong style="color:var(--text-b);">How:</strong> Feet elevated above hips — wall or pillows. Gravity does the work.<br><br><strong style="color:var(--text-b);">Why:</strong> Passively drains lymphatic load from legs. More immediately effective than vibration plate post-walk.</div></div>
+  </div>
+</div>
+
+<!-- ══ WEEKLY ══ -->
+<div id="tab-weekly" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Weekly Plan</div><div class="sec-sub">Repeating template · Adjust daily per waking HR</div></div>
+  <div class="week-grid">
+    <div class="card day-card"><div class="day-name">Mon</div><div class="day-acts"><span class="atag pr">Strength</span><span class="atag pg">Vibration warm-up</span><span class="atag pm">Walk 7k+</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Tue</div><div class="day-acts"><span class="atag pb">Pilates</span><span class="atag pm">Walk 7k+</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Wed</div><div class="day-acts"><span class="atag pv">Vibration 10 min</span><span class="atag pm">Walk 7k+</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Thu</div><div class="day-acts"><span class="atag pr">Strength</span><span class="atag pg">Vibration warm-up</span><span class="atag pm">Walk 7k+</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Fri</div><div class="day-acts"><span class="atag pb">Pilates</span><span class="atag pm">Walk 7k+</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Sat</div><div class="day-acts"><span class="atag pb">Long walk</span><span class="atag pm">Legs up 20 min</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+    <div class="card day-card"><div class="day-name">Sun</div><div class="day-acts"><span class="atag pm">Full rest</span><span class="atag pv">Vibration 10 min</span><span class="atag pp">Post-dinner walk</span><span class="atag pg">Dry brush</span><span class="atag pv">Shakti mat</span></div></div>
+  </div>
+  <div class="note-box">Post-dinner walk appears every day regardless of training or readiness HR. It cannot be skipped.</div>
+</div>
+
+<!-- ══ RULES ══ -->
+<div id="tab-rules" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Non-Negotiables</div><div class="sec-sub">In priority order · 12-week minimum</div></div>
+  <div class="rules-grid">
+    <div class="card rule-card"><div class="rule-num">01</div><div class="rule-title">Dinner finished by 19:00</div><div class="rule-desc">Every day without exception. Highest-leverage single intervention. Directly impacts overnight glucose, cortisol rhythm, and fat metabolism. The ONE THING if nothing else gets done.</div></div>
+    <div class="card rule-card"><div class="rule-num">02</div><div class="rule-title">MH3A every morning</div><div class="rule-desc">1 tablet, 30 min before breakfast. CGM confirmed: 75–90 overnight on MH3A vs 100–122 off. Do not run out. Do not skip.</div></div>
+    <div class="card rule-card"><div class="rule-num">03</div><div class="rule-title">7+ hours sleep</div><div class="rule-desc">Protected above training, above social obligations. Wide nocturnal HR (49–95 bpm) confirms chronic ANS loading. Sleep is the primary recovery tool.</div></div>
+    <div class="card rule-card"><div class="rule-num">04</div><div class="rule-title">Breakfast within 60 min</div><div class="rule-desc">Blunts morning cortisol spike. Pre-workout shake counts. Protein + carbohydrate in this window every morning without exception.</div></div>
+    <div class="card rule-card"><div class="rule-num">05</div><div class="rule-title">7000 steps minimum</div><div class="rule-desc">Non-negotiable daily floor. Post-dinner walk counts. Lymphatic drainage, glucose disposal, cortisol clearance. Check Apple Watch before bed.</div></div>
+    <div class="card rule-card"><div class="rule-num">06</div><div class="rule-title">Berberine WITH both meals</div><div class="rule-desc">500mg with lunch, 500mg with dinner — both WITH the meal, mid-meal. Evening dose drives overnight glucose. 8-week minimum continuous course.</div></div>
+  </div>
+</div>
+
+<!-- ══ CHECKLIST ══ -->
+<div id="tab-checklist" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Today's Checklist</div><div class="sec-sub">Tap to check off · Reset each morning</div></div>
+
+  <div id="checklist-container">
+
+    <!-- MORNING -->
+    <div class="cl-section-header">🌅 Morning</div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Check waking HR before getting up</div><div class="cmeta">&lt;67 → train · 68–72 → walk · &gt;72 → rest</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Morning light + water + MH3A 1 tablet</div><div class="cmeta">5–10 min outside · MH3A 30 min before breakfast</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Pre-workout shake within 60 min of waking</div><div class="cmeta">2g collagen + 15g whey (or pea) + 1 tbsp chia seeds + ½ banana + 1 tsp almond butter + almond milk · ~380 kcal · 22g P · 27g C · 12g F</div></div>
+    </div>
+
+    <!-- MOVEMENT -->
+    <div class="cl-section-header">💪 Movement</div>
+    <div class="movement-card">
+      <div class="movement-title">Today's training — tap what you did</div>
+      <div class="movement-opts">
+        <button class="mvt-btn" onclick="selectMovement(this,'strength','selected')">Strength</button>
+        <button class="mvt-btn" onclick="selectMovement(this,'pilates','selected')">Pilates</button>
+        <button class="mvt-btn" onclick="selectMovement(this,'walk','selected-walk')">Walk only</button>
+        <button class="mvt-btn" onclick="selectMovement(this,'vib','selected')">Vibration plate</button>
+        <button class="mvt-btn" onclick="selectMovement(this,'rest','selected-rest')">Rest day</button>
+      </div>
+      <div class="mvt-note" id="mvt-note"></div>
+      <div class="steps-row">
+        <span class="steps-label">Steps today</span>
+        <input class="steps-inp" id="cl-steps" type="number" min="0" placeholder="—" oninput="updateStepsColor(this)">
+        <span class="steps-target" id="steps-status">Target: 7000+</span>
+      </div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Post-dinner walk 15–20 min</div><div class="cmeta">95–115 bpm · every day without exception</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Dry brush before shower</div><div class="cmeta">Feet → calves → thighs upward · 2–5 min · cooler water on legs after</div></div>
+    </div>
+
+    <!-- NUTRITION -->
+    <div class="cl-section-header">🥗 Nutrition · Macros per meal</div>
+
+    <div class="meal-macro-card">
+      <div class="meal-macro-title">🥤 Pre-workout shake</div>
+      <div class="meal-macro-target">Target: ~320 kcal · 19g P · 25g C · 5g F</div>
+      <div class="macro-inputs">
+        <div class="macro-inp-wrap"><span class="macro-inp-label lkcal">KCAL</span><input class="macro-inp" id="s-kcal" type="number" min="0" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lprot">PROT</span><input class="macro-inp" id="s-prot" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lcarb">CARB</span><input class="macro-inp" id="s-carb" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lfat">FAT</span><input class="macro-inp" id="s-fat" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+      </div>
+      <div id="s-remaining" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-c);letter-spacing:0.04em;line-height:1.8;"></div>
+    </div>
+
+    <div class="meal-macro-card">
+      <div class="meal-macro-title">🍳 Breakfast</div>
+      <div class="meal-macro-target">Target: ~325 kcal · 33g P · 35g C · 12g F</div>
+      <div class="macro-inputs">
+        <div class="macro-inp-wrap"><span class="macro-inp-label lkcal">KCAL</span><input class="macro-inp" id="b-kcal" type="number" min="0" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lprot">PROT</span><input class="macro-inp" id="b-prot" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lcarb">CARB</span><input class="macro-inp" id="b-carb" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lfat">FAT</span><input class="macro-inp" id="b-fat" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+      </div>
+      <div id="b-remaining" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-c);letter-spacing:0.04em;line-height:1.8;"></div>
+    </div>
+
+    <div class="meal-macro-card">
+      <div class="meal-macro-title">🥗 Lunch</div>
+      <div class="meal-macro-target">Target: ~600 kcal · 45g P · 60g C · 20g F</div>
+      <div class="macro-inputs">
+        <div class="macro-inp-wrap"><span class="macro-inp-label lkcal">KCAL</span><input class="macro-inp" id="l-kcal" type="number" min="0" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lprot">PROT</span><input class="macro-inp" id="l-prot" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lcarb">CARB</span><input class="macro-inp" id="l-carb" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lfat">FAT</span><input class="macro-inp" id="l-fat" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+      </div>
+      <div id="l-remaining" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-c);letter-spacing:0.04em;line-height:1.8;"></div>
+    </div>
+
+    <div class="meal-macro-card">
+      <div class="meal-macro-title">🍽️ Dinner</div>
+      <div class="meal-macro-target">Target: ~475 kcal · 35g P · &lt;35g C · 12g F</div>
+      <div class="macro-inputs">
+        <div class="macro-inp-wrap"><span class="macro-inp-label lkcal">KCAL</span><input class="macro-inp" id="d-kcal" type="number" min="0" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lprot">PROT</span><input class="macro-inp" id="d-prot" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lcarb">CARB</span><input class="macro-inp" id="d-carb" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+        <div class="macro-inp-wrap"><span class="macro-inp-label lfat">FAT</span><input class="macro-inp" id="d-fat" type="number" min="0" step="0.5" placeholder="—" oninput="updateTotals()"></div>
+      </div>
+      <div id="d-remaining" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-c);letter-spacing:0.04em;line-height:1.8;"></div>
+    </div>
+
+    <!-- DAILY TOTALS -->
+    <div class="cl-totals">
+      <div class="cl-totals-title">Daily totals vs targets</div>
+      <div class="cl-tot-row">
+        <span class="cl-tot-name lkcal">KCAL</span>
+        <div class="cl-tot-track"><div class="cl-tot-fill" id="bar-kcal" style="width:0%;background:var(--gold-lt);"></div></div>
+        <span class="cl-tot-val lkcal" id="tot-kcal">0 / 1675</span>
+      </div>
+      <div class="cl-tot-row">
+        <span class="cl-tot-name lprot">PROT</span>
+        <div class="cl-tot-track"><div class="cl-tot-fill" id="bar-prot" style="width:0%;background:var(--green);"></div></div>
+        <span class="cl-tot-val lprot" id="tot-prot">0 / 135g</span>
+      </div>
+      <div class="cl-tot-row">
+        <span class="cl-tot-name lcarb">CARB</span>
+        <div class="cl-tot-track"><div class="cl-tot-fill" id="bar-carb" style="width:0%;background:var(--blue);"></div></div>
+        <span class="cl-tot-val lcarb" id="tot-carb">0 / 155g</span>
+      </div>
+      <div class="cl-tot-row">
+        <span class="cl-tot-name lfat">FAT</span>
+        <div class="cl-tot-track"><div class="cl-tot-fill" id="bar-fat" style="width:0%;background:var(--rose);"></div></div>
+        <span class="cl-tot-val lfat" id="tot-fat">0 / 55g</span>
+      </div>
+    </div>
+
+    <!-- SUPPLEMENTS -->
+    <div class="cl-section-header">💊 Supplements</div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Breakfast supplements</div><div class="cmeta">Mg Malate 3 caps · Omega-3 2–3 caps · CoQ10 1 softgel · L-Theanine 2 caps</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Lunch supplements</div><div class="cmeta">Bile Nutrients 4 caps · Berberine 1 cap · Milk Thistle 1 cap · Zinc/Se 1 cap · Olive Leaf 1 cap · Gotu Kola 1 cap · Myo-Inositol 2 caps</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Dinner supplements</div><div class="cmeta">Berberine 1 cap · NAC 1 cap · Gotu Kola 1 cap · Broccoli/DIM 2 caps</div></div>
+    </div>
+
+    <!-- EVENING -->
+    <div class="cl-section-header">🌙 Evening & Sleep</div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Dinner finished by 19:00</div><div class="cmeta">Max 35g carbs · minimal fat · gallbladder-friendly</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Shakti mat 15–20 min before sleep</div><div class="cmeta">Upper body · take Mg glycinate + glycine while on mat</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">Bedtime — Mg Glycinate + Glycine</div><div class="cmeta">Mg Glycinate 2–3 caps · Glycine 3g dissolved in water</div></div>
+    </div>
+        <div class="check-item card" onclick="this.classList.toggle('done')">
+      <div class="cbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#1a1208" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="ctext">In bed by 22:00–22:30</div><div class="cmeta">7+ hours protected sleep</div></div>
+    </div>
+
+  </div>
+  <button class="reset-btn" onclick="resetChecklist()">Reset for tomorrow</button>
+</div>
+
+<!-- ══ CYCLE ══ -->
+<div id="tab-cycle" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Cycle</div><div class="sec-sub">Auto-phase · Training &amp; nutrition guidance</div></div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="card-header">
+      <div class="card-icon">🌙</div>
+      <div><div class="card-title">Period tracking</div><div class="card-sub">Set your last period start date</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <div class="dl" style="margin-bottom:5px;">Last period start</div>
+        <input type="date" id="cyc-start" onchange="updateCycle()"
+          style="background:rgba(255,255,255,0.06);border:1px solid var(--border-hi);border-radius:10px;padding:9px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;font-weight:600;outline:none;color-scheme:dark;">
+      </div>
+      <div>
+        <div class="dl" style="margin-bottom:5px;">Cycle length (days)</div>
+        <input type="number" id="cyc-len" value="28" min="21" max="40" onchange="updateCycle()"
+          style="background:rgba(255,255,255,0.06);border:1px solid var(--border-hi);border-radius:10px;padding:9px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;font-weight:600;outline:none;color-scheme:dark;width:90px;">
+      </div>
+    </div>
+    <div id="phase-banner" style="display:none;border-radius:12px;padding:16px 18px;border:1px solid;">
+      <div id="phase-label" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;margin-bottom:4px;"></div>
+      <div id="phase-day" style="font-family:'Playfair Display',serif;font-size:32px;font-weight:300;line-height:1;margin-bottom:2px;"></div>
+      <div id="phase-next" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-c);margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div id="phase-cards" style="display:none;">
+    <div class="card" style="margin-bottom:10px;" id="phase-train-card">
+      <div class="dl" style="margin-bottom:6px;">Training guidance this phase</div>
+      <div id="phase-train" style="font-size:14px;color:var(--text-b);line-height:1.65;"></div>
+    </div>
+    <div class="card" id="phase-nutrition-card">
+      <div class="dl" style="margin-bottom:6px;">Nutrition guidance this phase</div>
+      <div id="phase-nutrition" style="font-size:14px;color:var(--text-b);line-height:1.65;"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;">
+    <div class="sec-title" style="font-size:22px;margin-bottom:4px;">Phase Reference</div>
+    <div class="sec-sub" style="margin-bottom:14px;">All 4 phases · training &amp; nutrition</div>
+    <div class="rules-grid">
+      <div class="card rule-card">
+        <div class="rule-num" style="font-size:16px;color:var(--rose);font-family:'DM Mono',monospace;">Days 1–5</div>
+        <div class="rule-title" style="color:var(--rose);">Menstrual</div>
+        <div class="rule-desc">Reduce intensity 20%. Walk and gentle movement only. Rest is not failure — it is the protocol.<br><br><strong style="color:var(--text-b);">Nutrition:</strong> Iron-rich foods. Extra magnesium. Warm foods. Keep protein high.</div>
+      </div>
+      <div class="card rule-card">
+        <div class="rule-num" style="font-size:16px;color:var(--green);font-family:'DM Mono',monospace;">Days 6–13</div>
+        <div class="rule-title" style="color:var(--green);">Follicular</div>
+        <div class="rule-desc">Best training window. Strength and Pilates as planned. Push harder within HR ceiling.<br><br><strong style="color:var(--text-b);">Nutrition:</strong> Higher carbs to fuel training. Good time to increase myo-inositol to 4 caps.</div>
+      </div>
+      <div class="card rule-card">
+        <div class="rule-num" style="font-size:16px;color:var(--gold-lt);font-family:'DM Mono',monospace;">Days 14–16</div>
+        <div class="rule-title" style="color:var(--gold-lt);">Ovulatory</div>
+        <div class="rule-desc">Peak energy and strength. Best training window of the cycle. Stay within HR ceiling.<br><br><strong style="color:var(--text-b);">Nutrition:</strong> Maintain high protein and carbs. Lighter meals if appetite fluctuates.</div>
+      </div>
+      <div class="card rule-card">
+        <div class="rule-num" style="font-size:16px;color:var(--lavender);font-family:'DM Mono',monospace;">Days 17–28</div>
+        <div class="rule-title" style="color:var(--lavender);">Luteal</div>
+        <div class="rule-desc">Energy declining — maintain training but do not push. Do NOT assess progress this week.<br><br><strong style="color:var(--text-b);">Nutrition:</strong> Higher fat cravings normal — redirect to avocado, olive oil. Do NOT weigh days 22–28.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ METRICS ══ -->
+<div id="tab-metrics" class="tab-panel">
+  <div class="sec-head"><div class="sec-title">Key Metrics</div><div class="sec-sub">Baselines · Targets · Retest at 12 weeks</div></div>
+  <div class="metrics-grid">
+    <div class="card mc"><div class="ml">Resting HR</div><div class="mv" style="color:var(--green)">62</div><div class="mu">bpm · Jan–Feb 2026</div></div>
+    <div class="card mc"><div class="ml">HbA1c</div><div class="mv" style="color:var(--gold-lt)">5.53</div><div class="mu">% · May 2025</div></div>
+    <div class="card mc"><div class="ml">Fasting glucose</div><div class="mv" style="color:var(--gold-lt)">5.77</div><div class="mu">mmol/L · May 2025</div></div>
+    <div class="card mc"><div class="ml">Fasting insulin</div><div class="mv" style="color:var(--gold-lt)">13.6</div><div class="mu">µIU/mL · May 2025</div></div>
+    <div class="card mc"><div class="ml">ALT</div><div class="mv" style="color:var(--rose)">52</div><div class="mu">U/L · ref &lt;33</div></div>
+    <div class="card mc"><div class="ml">AST</div><div class="mv" style="color:var(--rose)">34</div><div class="mu">U/L · ref &lt;32</div></div>
+    <div class="card mc"><div class="ml">Ferritin</div><div class="mv" style="color:var(--gold-lt)">37</div><div class="mu">ng/mL · Dec 2025</div></div>
+    <div class="card mc"><div class="ml">LDL</div><div class="mv" style="color:var(--rose)">4.45</div><div class="mu">mmol/L · elevated</div></div>
+    <div class="card mc"><div class="ml">Homocysteine</div><div class="mv" style="color:var(--green)">5.2</div><div class="mu">normal · on MH3A</div></div>
+    <div class="card mc"><div class="ml">CGM on MH3A</div><div class="mv" style="color:var(--green);font-size:22px">75–90</div><div class="mu">mg/dL overnight</div></div>
+    <div class="card mc"><div class="ml">CGM off MH3A</div><div class="mv" style="color:var(--rose);font-size:22px">100–122</div><div class="mu">mg/dL overnight</div></div>
+    <div class="card mc"><div class="ml">SHBG</div><div class="mv" style="color:var(--blue)">84.5</div><div class="mu">nmol/L · high-normal</div></div>
+  </div>
+
+  <div class="sec-head" style="margin-top:8px;"><div class="sec-title" style="font-size:24px;">Tracking Schedule</div><div class="sec-sub">What to measure and when</div></div>
+  <div class="rules-grid">
+    <div class="card rule-card"><div class="rule-num" style="font-size:20px;font-family:'DM Mono',monospace;color:var(--gold);">Daily</div><div class="rule-title">Every morning</div><div class="rule-desc">Waking HR before getting up<br>CGM overnight reading if sensor worn<br>Weight — record, do not react</div></div>
+    <div class="card rule-card"><div class="rule-num" style="font-size:20px;font-family:'DM Mono',monospace;color:var(--gold);">Weekly</div><div class="rule-title">Cycle days 5–10 only</div><div class="rule-desc">Waist · Hip · Left thigh<br><br>These are your PRIMARY success metrics. Lipedema tissue does not move on a scale — it moves on a tape measure over months.</div></div>
+    <div class="card rule-card"><div class="rule-num" style="font-size:20px;font-family:'DM Mono',monospace;color:var(--gold);">12 wks</div><div class="rule-title">Blood retest</div><div class="rule-desc">ALT + AST · Fasting glucose + insulin · Ferritin · Vitamin D<br><br>No measurement response at all → Mounjaro conversation.</div></div>
+  </div>
+  <div class="note-box"><strong>Success is not the scale.</strong> At 6 weeks: measurement trend + energy + overnight CGM. At 12 weeks: all above + scale. Lipedema tissue in legs will not move on a scale — it moves on a tape measure over months.</div>
+</div>
+
+</main>
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(() => {
+    document.querySelectorAll('#tab-' + name + ' .macro-fill').forEach(f => {
+      const w = f.style.width; f.style.width = '0%';
+      setTimeout(() => { f.style.width = w; }, 30);
+    });
+  }, 20);
+}
+
+// ── MOVEMENT SELECTOR ──
+const MVT_NOTES = {
+  strength: 'Strength training done ✓ — rest 2–3 min between sets. HR ceiling 125 bpm during sets, 130 bpm absolute max.',
+  pilates:  'Pilates done ✓ — primary nervous system recovery modality. HR target 90–110 bpm.',
+  walk:     'Walk day ✓ — HR target 95–115 bpm. Waking HR was 68–72 or higher today.',
+  vib:      'Vibration plate done ✓ — Skandika V2 · Level 30–40 · 10 min · soft knees.',
+  rest:     'Rest day ✓ — waking HR >72. Gentle stretching only. This is the protocol, not failure.',
+};
+const MVT_CLASSES = { strength:'selected', pilates:'selected', walk:'selected-walk', vib:'selected', rest:'selected-rest' };
+let selectedMovement = null;
+
+function selectMovement(btn, type, cls) {
+  document.querySelectorAll('.mvt-btn').forEach(b => b.className = 'mvt-btn');
+  if (selectedMovement === type) {
+    selectedMovement = null;
+    document.getElementById('mvt-note').className = 'mvt-note';
+    return;
+  }
+  btn.classList.add(cls);
+  selectedMovement = type;
+  const note = document.getElementById('mvt-note');
+  note.textContent = MVT_NOTES[type];
+  note.className = 'mvt-note show';
+}
+
+// ── STEPS COLOR ──
+function updateStepsColor(inp) {
+  const v = parseInt(inp.value) || 0;
+  const status = document.getElementById('steps-status');
+  if (v >= 7000) { inp.style.color = 'var(--green)'; status.textContent = v.toLocaleString() + ' ✓'; status.style.color = 'var(--green)'; }
+  else if (v >= 5000) { inp.style.color = 'var(--gold-lt)'; status.textContent = (7000-v).toLocaleString() + ' to go'; status.style.color = 'var(--gold-lt)'; }
+  else if (v > 0) { inp.style.color = 'var(--rose)'; status.textContent = (7000-v).toLocaleString() + ' to go'; status.style.color = 'var(--rose)'; }
+  else { inp.style.color = 'var(--text)'; status.textContent = 'Target: 7000+'; status.style.color = 'var(--text-d)'; }
+}
+
+
+// ── RESET ──
+function resetChecklist() {
+  document.querySelectorAll('.check-item').forEach(el => el.classList.remove('done'));
+  document.querySelectorAll('.macro-inp').forEach(el => { el.value=''; el.style.color=''; });
+  document.getElementById('cl-steps').value = '';
+  document.getElementById('cl-steps').style.color = '';
+  document.getElementById('steps-status').textContent = 'Target: 7000+';
+  document.getElementById('steps-status').style.color = '';
+  document.querySelectorAll('.mvt-btn').forEach(b => b.className='mvt-btn');
+  document.getElementById('mvt-note').className = 'mvt-note';
+  selectedMovement = null;
+  updateTotals();
+}
+
+// ── MACRO TOTALS + REMAINING PER MEAL ──
+const MEAL_TARGETS = {
+  s: { kcal:320, prot:19, carb:25, fat:5 },
+  b: { kcal:325, prot:33, carb:35, fat:12 },
+  l: { kcal:600, prot:45, carb:60, fat:20 },
+  d: { kcal:475, prot:35, carb:35, fat:12 },
+};
+
+function fmt(v, unit) {
+  const r = Math.round(v*10)/10;
+  return (r > 0 ? '+'+r : r) + unit;
+}
+
+function updateTotals() {
+  const tot = { kcal:0, prot:0, carb:0, fat:0 };
+  ['s','b','l','d'].forEach(m => {
+    const mk = { kcal:0, prot:0, carb:0, fat:0 };
+    ['kcal','prot','carb','fat'].forEach(k => {
+      const v = parseFloat(document.getElementById(m+'-'+k)?.value)||0;
+      mk[k] = v; tot[k] += v;
+    });
+    // Show remaining for this meal if any value entered
+    const anyVal = ['kcal','prot','carb','fat'].some(k => parseFloat(document.getElementById(m+'-'+k)?.value)||0);
+    const remEl = document.getElementById(m+'-remaining');
+    if (remEl) {
+      if (anyVal) {
+        const t = MEAL_TARGETS[m];
+        const lines = [];
+        ['kcal','prot','carb','fat'].forEach(k => {
+          const rem = t[k] - mk[k];
+          const unit = k==='kcal' ? ' kcal' : 'g';
+          const col = Math.abs(rem) < 5 ? 'var(--green)' : rem < 0 ? 'var(--rose)' : 'var(--text-c)';
+          const label = k.toUpperCase();
+          const sign = rem >= 0 ? '' : '';
+          lines.push(`<span style="color:${col};">${label} ${rem>=0?'▸ '+Math.round(rem*10)/10+unit+' left':'▸ '+Math.abs(Math.round(rem*10)/10)+unit+' over'}</span>`);
+        });
+        remEl.innerHTML = lines.join('&nbsp;&nbsp;');
+        remEl.style.display = 'block';
+      } else {
+        remEl.style.display = 'none';
+      }
+    }
+  });
+  const colors = { kcal:'var(--gold-lt)', prot:'var(--green)', carb:'var(--blue)', fat:'var(--rose)' };
+  const daylabels = { kcal:'/ 1675', prot:'/ 135g', carb:'/ 155g', fat:'/ 55g' };
+  ['kcal','prot','carb','fat'].forEach(k => {
+    const v = Math.round(tot[k]*10)/10;
+    const pct = Math.min(110, (tot[k]/TARGETS[k])*100);
+    const over = tot[k] > TARGETS[k]*1.05;
+    const col = over ? 'var(--rose)' : colors[k];
+    const el = document.getElementById('tot-'+k);
+    const bar = document.getElementById('bar-'+k);
+    if (el) { el.textContent = v + ' ' + daylabels[k]; el.style.color = col; }
+    if (bar) { bar.style.width = pct+'%'; bar.style.background = col; }
+  });
+}
+
+// ── CYCLE ──
+const PHASE_DATA = {
+  menstrual:  { label:'Menstrual Phase', color:'var(--rose)', border:'rgba(200,144,122,0.35)', bg:'rgba(200,144,122,0.08)',
+    train:'Reduce intensity 20%. Walk and gentle movement only. Rest is not failure — it is the protocol.',
+    nutrition:'Iron-rich foods. Extra magnesium. Warm foods. Keep protein high.' },
+  follicular: { label:'Follicular Phase', color:'var(--green)', border:'rgba(122,170,112,0.35)', bg:'rgba(122,170,112,0.08)',
+    train:'Increasing energy — best training window. Strength and Pilates as planned. Best time to push harder within HR ceiling.',
+    nutrition:'Higher carbs to fuel training. Keep protein 130–140g. Good time to increase myo-inositol to 4 caps.' },
+  ovulatory:  { label:'Ovulatory Phase', color:'var(--gold-lt)', border:'rgba(200,169,106,0.35)', bg:'rgba(200,169,106,0.08)',
+    train:'Peak energy and strength. Best training window of the cycle. Stay within HR ceiling.',
+    nutrition:'Maintain high protein and carbs. Lighter meals if appetite fluctuates.' },
+  luteal:     { label:'Luteal Phase', color:'var(--lavender)', border:'rgba(168,152,192,0.35)', bg:'rgba(168,152,192,0.08)',
+    train:'Energy declining — maintain training but do not push. Do NOT assess progress this week.',
+    nutrition:'Higher fat cravings normal — redirect to avocado, olive oil. Do NOT weigh yourself days 22–28.' },
+};
+
+function updateCycle() {
+  const startVal = document.getElementById('cyc-start').value;
+  const cycLen = parseInt(document.getElementById('cyc-len').value) || 28;
+  if (!startVal) return;
+  localStorage.setItem('cyc-start', startVal);
+  localStorage.setItem('cyc-len', cycLen);
+
+  const start = new Date(startVal); start.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.floor((today - start) / 86400000);
+  const day = ((diff % cycLen) + cycLen) % cycLen + 1;
+
+  let phase;
+  if (day <= 5) phase = 'menstrual';
+  else if (day <= 13) phase = 'follicular';
+  else if (day <= 16) phase = 'ovulatory';
+  else phase = 'luteal';
+
+  const pd = PHASE_DATA[phase];
+  const daysLeft = phase==='menstrual' ? 5-day+1 : phase==='follicular' ? 13-day+1 : phase==='ovulatory' ? 16-day+1 : cycLen-day+1;
+
+  const banner = document.getElementById('phase-banner');
+  banner.style.display = 'block';
+  banner.style.background = pd.bg;
+  banner.style.borderColor = pd.border;
+  document.getElementById('phase-label').textContent = pd.label;
+  document.getElementById('phase-label').style.color = pd.color;
+  document.getElementById('phase-day').textContent = 'Day ' + day + ' of cycle';
+  document.getElementById('phase-day').style.color = pd.color;
+  document.getElementById('phase-next').textContent = daysLeft + ' day' + (daysLeft!==1?'s':'') + ' remaining in this phase';
+
+  document.getElementById('phase-cards').style.display = 'block';
+  document.getElementById('phase-train').textContent = pd.train;
+  document.getElementById('phase-nutrition').textContent = pd.nutrition;
+
+  // Also update header badge if exists
+  const badge = document.getElementById('cycle-badge-header');
+  if (badge) { badge.textContent = 'Day ' + day + ' · ' + pd.label; badge.style.color = pd.color; }
+}
+
+// Load saved cycle on page load
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('cyc-start');
+  const savedLen = localStorage.getItem('cyc-len');
+  if (saved) { document.getElementById('cyc-start').value = saved; }
+  if (savedLen) { document.getElementById('cyc-len').value = savedLen; }
+  if (saved) updateCycle();
+});
+</script>
+</body>
+</html>
